@@ -88,3 +88,9 @@ export const BOOK_NAMES: Record<number, string> = {
   87: "Psalm_153",
   88: "Psalm_154",
 };
+
+export function getTestament(bookId: number): string {
+  if (bookId <= 39) return "Old Testament";
+  if (bookId <= 66) return "New Testament";
+  return "Apocrypha";
+}

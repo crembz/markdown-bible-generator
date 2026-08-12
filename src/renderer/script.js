@@ -21,6 +21,26 @@ const BOOK_NAMES = {
   85: "4_Maccabees", 86: "Psalm_152", 87: "Psalm_153", 88: "Psalm_154",
 };
 
+function getTestament(bookId) {
+  if (bookId <= 39) return "Old Testament";
+  if (bookId <= 66) return "New Testament";
+  return "Apocrypha";
+}
+
+function frontmatterValue(value) {
+  if (typeof value === "number") return String(value);
+  return `"${value.replace(/"/g, '\\"')}"`;
+}
+
+function buildFrontmatter(fields) {
+  const lines = fields.map(([key, value]) => `${key}: ${frontmatterValue(value)}`);
+  return `---\n${lines.join("\n")}\n---\n\n`;
+}
+
+function renderVerse(entry) {
+  return `${entry.verse} ${entry.text}`;
+}
+
 function htmlToMarkdown(html) {
   return html
     .replace(/<[^>]*>/g, "")
@@ -36,26 +56,39 @@ function htmlToMarkdown(html) {
     .trim();
 }
 
-function formatBible(verses, format) {
+function formatBible(verses, format, translationName, options) {
+  options = options || { includeProperties: false, applyMarkdownFormatting: true };
   const bookData = {};
 
   for (const verse of verses) {
     if (!bookData[verse.book]) bookData[verse.book] = {};
     if (!bookData[verse.book][verse.chapter]) bookData[verse.book][verse.chapter] = [];
-    const name = BOOK_NAMES[verse.book] || verse.book_name;
-    bookData[verse.book][verse.chapter].push(`${verse.verse} ${htmlToMarkdown(verse.text)}`);
+    bookData[verse.book][verse.chapter].push({
+      verse: verse.verse,
+      text: htmlToMarkdown(verse.text),
+    });
   }
 
   const filePaths = [];
+  const translation = translationName || "Unknown";
 
   if (format === "single") {
     let content = "";
+    if (options.includeProperties) {
+      content += buildFrontmatter([["Translation", translation]]);
+    }
     for (const bookId of Object.keys(bookData).map(Number).sort((a, b) => a - b)) {
       const name = BOOK_NAMES[bookId] || "Unknown";
-      content += `# ${name}\n\n`;
+      if (options.applyMarkdownFormatting) {
+        content += `# ${name}\n\n`;
+      }
       for (const chapterId of Object.keys(bookData[bookId]).map(Number).sort((a, b) => a - b)) {
-        content += `## Chapter ${chapterId}\n\n`;
-        content += bookData[bookId][chapterId].join("\n\n") + "\n\n";
+        if (options.applyMarkdownFormatting) {
+          content += `## Chapter ${chapterId}\n\n`;
+        }
+        content += bookData[bookId][chapterId]
+          .map((v) => renderVerse(v))
+          .join("\n\n") + "\n\n";
       }
     }
     filePaths.push("bible.md");
@@ -68,9 +101,23 @@ function formatBible(verses, format) {
       const name = BOOK_NAMES[bookId] || "Unknown";
       const padded = String(bookId).padStart(2, "0");
       let content = "";
+      if (options.includeProperties) {
+        content += buildFrontmatter([
+          ["Book Name", name],
+          ["Testament", getTestament(bookId)],
+          ["Translation", translation],
+        ]);
+      }
+      if (options.applyMarkdownFormatting) {
+        content += `# ${name}\n\n`;
+      }
       for (const chapterId of Object.keys(bookData[bookId]).map(Number).sort((a, b) => a - b)) {
-        content += `## Chapter ${chapterId}\n\n`;
-        content += bookData[bookId][chapterId].join("\n\n") + "\n\n";
+        if (options.applyMarkdownFormatting) {
+          content += `## Chapter ${chapterId}\n\n`;
+        }
+        content += bookData[bookId][chapterId]
+          .map((v) => renderVerse(v))
+          .join("\n\n") + "\n\n";
       }
       filePaths.push(`${padded}_${name}.md`);
       bookContents.push(content);
@@ -86,8 +133,21 @@ function formatBible(verses, format) {
       const paddedBook = String(bookId).padStart(2, "0");
       const bookDir = `${paddedBook}_${bookName}`;
       for (const chapterId of Object.keys(bookData[bookId]).map(Number).sort((a, b) => a - b)) {
-        let content = `# ${bookName} - Chapter ${chapterId}\n\n`;
-        content += bookData[bookId][chapterId].join("\n\n") + "\n\n";
+        let content = "";
+        if (options.includeProperties) {
+          content += buildFrontmatter([
+            ["Chapter Number", chapterId],
+            ["Book Name", bookName],
+            ["Testament", getTestament(bookId)],
+            ["Translation", translation],
+          ]);
+        }
+        if (options.applyMarkdownFormatting) {
+          content += `# ${bookName} - Chapter ${chapterId}\n\n`;
+        }
+        content += bookData[bookId][chapterId]
+          .map((v) => renderVerse(v))
+          .join("\n\n") + "\n\n";
         const padded = String(chapterId).padStart(2, "0");
         filePaths.push(`${bookDir}/${padded}_${bookName}_${padded}.md`);
         chapterContents.push(content);
@@ -104,9 +164,8 @@ function formatBible(verses, format) {
       const bookDir = `${paddedBook}_${bookName}`;
       for (const chapterId of Object.keys(bookData[bookId]).map(Number).sort((a, b) => a - b)) {
         const paddedChapter = String(chapterId).padStart(2, "0");
-        for (const verseLine of bookData[bookId][chapterId]) {
-          const verseNum = parseInt(verseLine.split(" ")[0], 10);
-          const paddedVerse = String(verseNum).padStart(2, "0");
+        for (const entry of bookData[bookId][chapterId]) {
+          const paddedVerse = String(entry.verse).padStart(2, "0");
           const fileName = `${paddedBook}_${bookName}_${paddedChapter}_${paddedVerse}.md`;
           filePaths.push(`${bookDir}/${paddedChapter}/${fileName}`);
         }
@@ -127,6 +186,8 @@ const translationSelect = document.getElementById("translation-select");
 const downloadBtn = document.getElementById("download-btn");
 const saveBtn = document.getElementById("save-btn");
 const formatSelect = document.getElementById("format-select");
+const propertiesCheckbox = document.getElementById("properties-checkbox");
+const formattingCheckbox = document.getElementById("formatting-checkbox");
 const progressSection = document.getElementById("progress-section");
 const progressFill = document.getElementById("progress-fill");
 const progressText = document.getElementById("progress-text");
@@ -213,7 +274,11 @@ async function downloadBible() {
   downloadedFilePaths = [];
 
   const format = formatSelect.value;
-  const { content, filePaths } = formatBible(downloadedVerses, format, selectedTranslation);
+  const options = {
+    includeProperties: propertiesCheckbox.checked,
+    applyMarkdownFormatting: formattingCheckbox.checked,
+  };
+  const { content, filePaths } = formatBible(downloadedVerses, format, selectedTranslation, options);
   downloadedFilePaths = filePaths;
 
   progressFill.style.width = "100%";
@@ -235,11 +300,16 @@ async function saveFiles() {
     if (dialog.canceled) return;
 
     const format = formatSelect.value;
+    const options = {
+      includeProperties: propertiesCheckbox.checked,
+      applyMarkdownFormatting: formattingCheckbox.checked,
+    };
     const result = await window.electronAPI.saveFiles(
       format,
       downloadedVerses,
       dialog.path,
-      selectedTranslation
+      selectedTranslation,
+      options
     );
 
     if (result.success) {

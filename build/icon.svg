@@ -1,0 +1,55 @@
+<svg width="1024" height="1024" viewBox="0 0 1024 1024" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1e2749"/>
+      <stop offset="1" stop-color="#12172c"/>
+    </linearGradient>
+    <linearGradient id="page" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#dfe3f0"/>
+    </linearGradient>
+  </defs>
+
+  <rect x="0" y="0" width="1024" height="1024" rx="188" fill="url(#bg)"/>
+
+  <!-- open book -->
+  <g>
+    <path d="M512 330
+             C 420 270, 270 250, 190 278
+             C 178 282, 172 292, 172 304
+             L 172 690
+             C 172 704, 184 714, 198 710
+             C 276 686, 418 706, 512 762
+             Z"
+          fill="url(#page)"/>
+    <path d="M512 330
+             C 604 270, 754 250, 834 278
+             C 846 282, 852 292, 852 304
+             L 852 690
+             C 852 704, 840 714, 826 710
+             C 748 686, 606 706, 512 762
+             Z"
+          fill="url(#page)"/>
+    <path d="M512 330 L512 762" stroke="#b9c0da" stroke-width="10" stroke-linecap="round"/>
+
+    <!-- page lines, left -->
+    <g stroke="#aab3d6" stroke-width="12" stroke-linecap="round">
+      <path d="M232 372 C 310 358, 400 372, 462 404" fill="none"/>
+      <path d="M232 432 C 310 418, 400 432, 462 464" fill="none"/>
+      <path d="M232 492 C 310 478, 400 492, 462 524" fill="none"/>
+    </g>
+
+    <!-- page lines, right -->
+    <g stroke="#aab3d6" stroke-width="12" stroke-linecap="round">
+      <path d="M792 372 C 714 358, 624 372, 562 404" fill="none"/>
+      <path d="M792 432 C 714 418, 624 432, 562 464" fill="none"/>
+      <path d="M792 492 C 714 478, 624 492, 562 524" fill="none"/>
+    </g>
+  </g>
+
+  <!-- markdown heading mark -->
+  <g transform="translate(512 596)">
+    <circle cx="0" cy="0" r="118" fill="#4a90d9"/>
+    <text x="0" y="42" text-anchor="middle" font-family="'Segoe UI', Roboto, Arial, sans-serif" font-weight="700" font-size="128" fill="#ffffff">#</text>
+  </g>
+</svg>

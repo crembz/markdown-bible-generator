@@ -2,7 +2,7 @@ import { app, BrowserWindow, ipcMain, dialog } from "electron";
 import * as path from "path";
 import { fetchTranslations } from "./api/client";
 import { downloadTranslation, BibleVerse } from "./api/downloader";
-import { formatBible, OutputFormat } from "./formatter";
+import { formatBible, OutputFormat, OutputOptions } from "./formatter";
 import { writeOutput } from "./file-writer";
 
 let mainWindow: BrowserWindow | null = null;
@@ -11,6 +11,7 @@ function createWindow() {
   mainWindow = new BrowserWindow({
     width: 900,
     height: 700,
+    icon: path.join(__dirname, "..", "renderer", "icon.png"),
     webPreferences: {
       nodeIntegration: false,
       contextIsolation: true,
@@ -50,7 +51,7 @@ ipcMain.handle("bible:download", async (_event, slug: string) => {
 
 const VALID_FORMATS: OutputFormat[] = ["single", "book", "chapter", "verse"];
 
-ipcMain.handle("file:save", async (_event, format: OutputFormat, verses: BibleVerse[], baseDir: string, translationName: string) => {
+ipcMain.handle("file:save", async (_event, format: OutputFormat, verses: BibleVerse[], baseDir: string, translationName: string, options: OutputOptions) => {
   if (!VALID_FORMATS.includes(format)) {
     return { success: false, error: "Invalid output format" };
   }
@@ -60,9 +61,17 @@ ipcMain.handle("file:save", async (_event, format: OutputFormat, verses: BibleVe
   if (!Array.isArray(verses)) {
     return { success: false, error: "Invalid verse data" };
   }
+  if (
+    typeof options !== "object" ||
+    options === null ||
+    typeof options.includeProperties !== "boolean" ||
+    typeof options.applyMarkdownFormatting !== "boolean"
+  ) {
+    return { success: false, error: "Invalid options" };
+  }
 
   try {
-    const { content, filePaths, fileContents } = formatBible(verses, format, translationName);
+    const { content, filePaths, fileContents } = formatBible(verses, format, translationName, options);
     const written = await writeOutput(content, filePaths, baseDir, fileContents);
     return { success: true, paths: written };
   } catch (error) {
