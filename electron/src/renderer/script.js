@@ -134,6 +134,14 @@ const resultSection = document.getElementById("result-section");
 const resultContent = document.getElementById("result-content");
 
 
+function setTranslationSelectError(message) {
+  translationSelect.innerHTML = "";
+  const option = document.createElement("option");
+  option.value = "";
+  option.textContent = "Error: " + message;
+  translationSelect.appendChild(option);
+}
+
 async function fetchTranslations() {
   fetchBtn.disabled = true;
   fetchBtn.textContent = "Fetching...";
@@ -148,7 +156,7 @@ async function fetchTranslations() {
     translationSelect.innerHTML = "";
 
     if (!result.success) {
-      translationSelect.innerHTML = '<option value="">Error: ' + result.error + '</option>';
+      setTranslationSelectError(result.error);
       translationSelect.disabled = false;
       return;
     }
@@ -168,7 +176,7 @@ async function fetchTranslations() {
 
     translationSelect.disabled = false;
   } catch (err) {
-    translationSelect.innerHTML = '<option value="">Error: ' + err.message + '</option>';
+    setTranslationSelectError(err.message);
     translationSelect.disabled = false;
   } finally {
     fetchBtn.disabled = false;

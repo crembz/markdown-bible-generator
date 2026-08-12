@@ -13,6 +13,7 @@ export interface Language {
 async function fetchJSON(url: string): Promise<unknown> {
   const res = await fetch(url, {
     headers: { "User-Agent": "BibleMarkdownGenerator/1.0" },
+    signal: AbortSignal.timeout(15_000),
   });
   if (!res.ok) {
     throw new Error(`HTTP ${res.status} from ${url}`);

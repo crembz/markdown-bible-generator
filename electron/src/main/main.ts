@@ -48,10 +48,26 @@ ipcMain.handle("bible:download", async (_event, slug: string) => {
   }
 });
 
+const VALID_FORMATS: OutputFormat[] = ["single", "book", "chapter", "verse"];
+
 ipcMain.handle("file:save", async (_event, format: OutputFormat, verses: BibleVerse[], baseDir: string, translationName: string) => {
-  const { content, filePaths, fileContents } = formatBible(verses, format, translationName);
-  const written = await writeOutput(content, filePaths, baseDir, fileContents);
-  return { success: true, paths: written };
+  if (!VALID_FORMATS.includes(format)) {
+    return { success: false, error: "Invalid output format" };
+  }
+  if (typeof baseDir !== "string" || !baseDir || !path.isAbsolute(baseDir)) {
+    return { success: false, error: "Invalid save location" };
+  }
+  if (!Array.isArray(verses)) {
+    return { success: false, error: "Invalid verse data" };
+  }
+
+  try {
+    const { content, filePaths, fileContents } = formatBible(verses, format, translationName);
+    const written = await writeOutput(content, filePaths, baseDir, fileContents);
+    return { success: true, paths: written };
+  } catch (error) {
+    return { success: false, error: (error as Error).message };
+  }
 });
 
 ipcMain.handle("dialog:showSaveFolder", async () => {

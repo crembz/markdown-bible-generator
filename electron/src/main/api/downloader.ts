@@ -15,17 +15,30 @@ export interface BookInfo {
   chapterCount: number;
 }
 
+const REQUEST_TIMEOUT_MS = 30_000;
+const MAX_RESPONSE_BYTES = 100 * 1024 * 1024; // 100MB
+
 function fetchTranslationJSON(slug: string): Promise<BibleVerse[]> {
   return new Promise((resolve, reject) => {
     const url = `https://bolls.life/static/translations/${slug}.json`;
-    https
-      .get(url, { headers: { "User-Agent": "BibleMarkdownGenerator/1.0" } }, (res) => {
+    const req = https
+      .get(url, { headers: { "User-Agent": "BibleMarkdownGenerator/1.0" }, timeout: REQUEST_TIMEOUT_MS }, (res) => {
         if (res.statusCode !== 200) {
           reject(new Error(`HTTP ${res.statusCode} from ${url}`));
+          res.resume();
           return;
         }
         const chunks: Buffer[] = [];
-        res.on("data", (chunk: Buffer) => chunks.push(chunk));
+        let received = 0;
+        res.on("data", (chunk: Buffer) => {
+          received += chunk.length;
+          if (received > MAX_RESPONSE_BYTES) {
+            reject(new Error(`Translation response from ${url} exceeded maximum allowed size`));
+            req.destroy();
+            return;
+          }
+          chunks.push(chunk);
+        });
         res.on("end", () => {
           try {
             const json = JSON.parse(Buffer.concat(chunks).toString("utf-8"));
@@ -40,6 +53,7 @@ function fetchTranslationJSON(slug: string): Promise<BibleVerse[]> {
         });
       })
       .on("error", reject);
+    req.on("timeout", () => req.destroy(new Error(`Request to ${url} timed out`)));
   });
 }
 
