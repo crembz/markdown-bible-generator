@@ -1,6 +1,9 @@
 # Changelog
 
-## [Unreleased]
+## [v1.1.0] — 2026-08-12
+
+### Fixed
+- Fix a packaging bug where the electron-builder output directory collided with the TypeScript/renderer build output directory (both named `dist/`), causing the builder to recursively bundle its own previous build output into the app package (inflating the packaged app from ~3MB to 300+MB). Builder output now goes to `release/`, and `npm run package` now runs the build first.
 
 ### Security
 - Validate `file:save` IPC inputs (`format`, `baseDir`, `verses`) in the main process instead of trusting the renderer

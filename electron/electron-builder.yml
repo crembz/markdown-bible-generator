@@ -1,5 +1,7 @@
 appId: com.markdownbiblegenerator.app
 productName: Markdown Bible Generator
+directories:
+  output: release
 win:
   target: nsis
 mac:
@@ -8,4 +10,5 @@ linux:
   target: AppImage
 files:
   - dist/main/**/*
-  - src/renderer/**/*
+  - dist/renderer/**/*
+  - package.json

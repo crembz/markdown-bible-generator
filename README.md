@@ -34,9 +34,15 @@ npm run package
 ```
 
 Outputs:
-- **Windows**: `dist/Markdown Bible Generator Setup {version}.exe` (NSIS)
-- **macOS**: `dist/Markdown Bible Generator {version}.dmg`
-- **Linux**: `dist/Markdown Bible Generator {version}.AppImage`
+- **Windows**: `release/Markdown Bible Generator Setup {version}.exe` (NSIS)
+- **macOS**: `release/Markdown Bible Generator {version}.dmg`
+- **Linux**: `release/Markdown Bible Generator {version}.AppImage`
+
+Note: macOS builds require running on an actual macOS host (Apple's tooling doesn't support cross-building `.dmg` from Linux/Windows).
+
+## Releasing
+
+Pushing a `v*` tag (e.g. `v1.1.0`) triggers [`.github/workflows/release.yml`](.github/workflows/release.yml), which builds Windows, macOS, and Linux installers on their native runners and publishes them to a GitHub Release via `electron-builder --publish always`.
 
 ## Key Architecture
 
