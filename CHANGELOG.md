@@ -1,5 +1,12 @@
 # Changelog
 
+## [v1.2.0] — 2026-08-12
+
+### Added
+- "Include Properties" checkbox: prepends YAML frontmatter to generated files, with fields scoped per output format (verse: Verse/Chapter Number, Book Name, Testament, Translation; chapter: Chapter Number, Book Name, Testament, Translation; book: Book Name, Testament, Translation; single: Translation)
+- "Apply Markdown Formatting" checkbox (checked by default): toggles the book/chapter heading scheme on or off
+- App icon (window/taskbar icon and cross-platform packaging assets)
+
 ## [v1.1.2] — 2026-08-12
 
 ### Fixed
