@@ -18,7 +18,6 @@ Get the pre-built installer from [GitHub Releases](https://github.com/crembz/mar
 ## Quick Start
 
 ```bash
-cd electron
 npm install
 npm run dev
 ```
@@ -28,7 +27,6 @@ npm run dev
 ## Build Executable
 
 ```bash
-cd electron
 npm install
 npm run package
 ```
@@ -47,27 +45,26 @@ Pushing a `v*` tag (e.g. `v1.1.0`) triggers [`.github/workflows/release.yml`](.g
 ## Key Architecture
 
 ```
-electron/
-  src/
-    main/
-      main.ts              → Electron app entry, BrowserWindow setup, IPC registration + input validation
-      api/
-        client.ts            → BollsClient (fetch w/ timeout, fetches languages.json)
-        downloader.ts        → Downloader (fetches translation JSON, w/ timeout + size cap)
-      processor.ts           → html_to_markdown() (cheerio strips tags, decodes entities)
-      formatter.ts           → format_bible() (single/book/chapter/verse output)
-      file-writer.ts         → write_output() (writes files to disk, enforces output stays within chosen dir)
-      books.ts               → BOOK_NAMES dict (hardcoded 1-88, ported from Python)
-      preload.ts             → contextBridge for renderer IPC
-    renderer/
-      index.html             → UI layout (dropdowns, progress, output)
-      styles.css             → Styling (dark theme)
-      script.js              → IPC handlers, state management, UI logic
-  scripts/
-    copy-renderer.js         → Copies renderer files to dist/renderer/
-  package.json
-  tsconfig.json
-  electron-builder.yml
+src/
+  main/
+    main.ts              → Electron app entry, BrowserWindow setup, IPC registration + input validation
+    api/
+      client.ts            → BollsClient (fetch w/ timeout, fetches languages.json)
+      downloader.ts        → Downloader (fetches translation JSON, w/ timeout + size cap)
+    processor.ts           → html_to_markdown() (cheerio strips tags, decodes entities)
+    formatter.ts           → format_bible() (single/book/chapter/verse output)
+    file-writer.ts         → write_output() (writes files to disk, enforces output stays within chosen dir)
+    books.ts               → BOOK_NAMES dict (hardcoded 1-88, ported from Python)
+    preload.ts             → contextBridge for renderer IPC
+  renderer/
+    index.html             → UI layout (dropdowns, progress, output)
+    styles.css             → Styling (dark theme)
+    script.js              → IPC handlers, state management, UI logic
+scripts/
+  copy-renderer.js         → Copies renderer files to dist/renderer/
+package.json
+tsconfig.json
+electron-builder.yml
 ```
 
 ### IPC Channels

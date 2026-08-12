@@ -3,10 +3,8 @@ node_modules/
 
 # Build output
 dist/
-electron/dist/
 out/
 release/
-electron/release/
 
 # Electron builder artifacts
 *.tgz
