@@ -38,24 +38,19 @@ Outputs:
 - **macOS**: `dist/Markdown Bible Generator {version}.dmg`
 - **Linux**: `dist/Markdown Bible Generator {version}.AppImage`
 
-Outputs:
-- **Windows**: `dist/Markdown Bible Generator Setup 1.0.0.exe` (NSIS)
-- **macOS**: `dist/Markdown Bible Generator 1.0.0.dmg`
-- **Linux**: `dist/Markdown Bible Generator 1.0.0.AppImage`
-
 ## Key Architecture
 
 ```
 electron/
   src/
     main/
-      main.ts              → Electron app entry, BrowserWindow setup, IPC registration
+      main.ts              → Electron app entry, BrowserWindow setup, IPC registration + input validation
       api/
-        client.ts            → BollsClient (https.get, fetches languages.json)
-        downloader.ts        → Downloader (fetches translation JSON)
+        client.ts            → BollsClient (fetch w/ timeout, fetches languages.json)
+        downloader.ts        → Downloader (fetches translation JSON, w/ timeout + size cap)
       processor.ts           → html_to_markdown() (cheerio strips tags, decodes entities)
       formatter.ts           → format_bible() (single/book/chapter/verse output)
-      file-writer.ts         → write_output() (writes files to disk via fs/promises)
+      file-writer.ts         → write_output() (writes files to disk, enforces output stays within chosen dir)
       books.ts               → BOOK_NAMES dict (hardcoded 1-88, ported from Python)
       preload.ts             → contextBridge for renderer IPC
     renderer/
@@ -100,6 +95,13 @@ electron/
 - Book IDs: 1-66 = Protestant canon, 67-88 = apocrypha/deuterocanonical (KJV has 89 books, ESV/NKJV have 66).
 - All translations are downloaded in full (no per-book filtering).
 - Single file output uses the translation slug as the filename (e.g., `kjv.md`, `esv.md`).
+
+## Security Notes
+
+- `nodeIntegration: false` / `contextIsolation: true`; the renderer only talks to the main process through the narrow `contextBridge` API in `preload.ts`.
+- The `file:save` IPC handler validates `format`/`baseDir`/`verses` before use, and `file-writer.ts` refuses to write any resolved path outside the chosen save directory.
+- Outbound requests to bolls.life have a request timeout; the full-translation download also enforces a response size cap.
+- The renderer sets a Content-Security-Policy (`default-src 'self'`, etc.) and avoids `innerHTML` with dynamic content.
 
 ## Stack
 

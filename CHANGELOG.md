@@ -1,5 +1,17 @@
 # Changelog
 
+## [Unreleased]
+
+### Security
+- Validate `file:save` IPC inputs (`format`, `baseDir`, `verses`) in the main process instead of trusting the renderer
+- Add a path-containment guard in the file writer so output files can never be written outside the chosen save directory
+- Add a request timeout and response size cap to the translation downloader, and a timeout to the translations-list fetch, so a hung or oversized response from bolls.life can't hang the app
+- Replace string-concatenated `innerHTML` error rendering in the renderer with safe DOM construction
+- Add a Content-Security-Policy to the renderer
+
+### Changed
+- Bump `electron` devDependency from `^28.3.3` to `^43.4.0`
+
 ## [v1.0.0] — 2026-07-14
 
 Initial release.
