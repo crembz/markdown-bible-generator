@@ -1,5 +1,10 @@
 # Changelog
 
+## [v1.1.1] — 2026-08-12
+
+### Changed
+- Flatten repo structure: move `package.json`, `tsconfig.json`, `electron-builder.yml`, `scripts/`, and `src/` from `electron/` up to the repo root. This repo contains a single standalone app with no sibling packages, so the subfolder was pure indirection. No functional changes.
+
 ## [v1.1.0] — 2026-08-12
 
 ### Fixed
