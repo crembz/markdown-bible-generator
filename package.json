@@ -1,6 +1,6 @@
 {
   "name": "markdown-bible-generator",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "description": "Desktop app that downloads Bible translations from bolls.life and generates markdown output",
   "author": "crembz",
   "repository": {

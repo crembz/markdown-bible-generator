@@ -1,5 +1,10 @@
 # Changelog
 
+## [v1.1.2] — 2026-08-12
+
+### Fixed
+- Bump `actions/checkout` and `actions/setup-node` to v7 in the release workflow to clear a Node.js 20 runtime deprecation warning from GitHub Actions.
+
 ## [v1.1.1] — 2026-08-12
 
 ### Changed
