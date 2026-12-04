@@ -8,33 +8,14 @@
     "url": "https://github.com/crembz/markdown-bible-generator.git"
   },
   "main": "dist/main/main.js",
+  "desktopName": "Markdown Bible Generator",
   "scripts": {
     "build": "tsc",
+    "test": "vitest run",
     "start": "electron .",
     "dev": "tsc && node scripts/copy-renderer.js && electron .",
     "package": "npm run build && npm run copy-renderer && electron-builder",
     "copy-renderer": "node scripts/copy-renderer.js"
-  },
-  "build": {
-    "appId": "com.markdownbiblegenerator.app",
-    "productName": "Markdown Bible Generator",
-    "directories": {
-      "output": "release"
-    },
-    "win": {
-      "target": "nsis"
-    },
-    "mac": {
-      "target": "dmg"
-    },
-    "linux": {
-      "target": "AppImage"
-    },
-    "files": [
-      "dist/main/**/*",
-      "dist/renderer/**/*",
-      "package.json"
-    ]
   },
   "publish": {
     "provider": "github",
@@ -45,7 +26,8 @@
   "devDependencies": {
     "electron": "^43.4.0",
     "electron-builder": "^26.15.3",
-    "typescript": "^5.3.0"
+    "typescript": "^5.3.0",
+    "vitest": "^5.1.2"
   },
   "dependencies": {
     "cheerio": "1.0.0-rc.12"

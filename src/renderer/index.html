@@ -9,45 +9,84 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <div class="container">
-    <h1>Bible Markdown Generator</h1>
+  <div class="app">
+    <header>
+      <div class="logo" aria-hidden="true">B</div>
+      <h1>Bible Markdown Generator</h1>
+    </header>
 
-    <div class="section">
-      <label for="translation-select">Translation:</label>
-      <select id="translation-select" disabled>
-        <option value="">Loading translations...</option>
-      </select>
-      <button id="fetch-btn">Fetch Translations</button>
+    <div class="recent" id="recent" hidden>
+      <span>Last used:</span>
+      <button class="chip" id="recChip" type="button"></button>
+      <span>— click to redo in one step</span>
     </div>
 
-    <div class="section">
-      <label for="format-select">Output Format:</label>
-      <select id="format-select">
-        <option value="single">Single File</option>
-        <option value="book">Per Book (01_Genesis.md)</option>
-        <option value="chapter">Per Chapter (01_Genesis/01_Genesis_01.md)</option>
-        <option value="verse">Per Verse (01_Genesis/01/01_Genesis_01_01.md)</option>
-      </select>
-    </div>
+    <div class="grid">
+      <!-- Configure -->
+      <section class="card" aria-labelledby="cfgH">
+        <h2 id="cfgH">Configure</h2>
 
-    <div class="section">
-      <label><input type="checkbox" id="properties-checkbox"> Include Properties (YAML frontmatter)</label>
-      <label><input type="checkbox" id="formatting-checkbox" checked> Apply Markdown Formatting</label>
-    </div>
+        <div class="combo" id="combo">
+          <svg class="s-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input id="comboInput" type="text" role="combobox" aria-expanded="false" aria-controls="comboList"
+                 aria-autocomplete="list" placeholder="Loading translations…" autocomplete="off" disabled>
+          <div class="list" id="comboList" role="listbox" aria-label="Translations"></div>
+          <div class="chosen" id="chosen" aria-live="polite"></div>
+        </div>
 
-    <button id="download-btn" disabled>Download Bible</button>
+        <div class="fmts" role="radiogroup" aria-label="Output format" id="fmts">
+          <div class="fmt">
+            <input type="radio" name="fmt" id="f-single" value="single" checked>
+            <label for="f-single"><b>Single file</b><span>one {slug}.md with the whole translation</span><span class="n" data-count="single"></span></label>
+          </div>
+          <div class="fmt">
+            <input type="radio" name="fmt" id="f-book" value="book">
+            <label for="f-book"><b>Per book</b><span>one file per book: 01_Genesis.md…</span><span class="n" data-count="book"></span></label>
+          </div>
+          <div class="fmt">
+            <input type="radio" name="fmt" id="f-chapter" value="chapter">
+            <label for="f-chapter"><b>Per chapter</b><span>files in per-book directories</span><span class="n" data-count="chapter"></span></label>
+          </div>
+          <div class="fmt">
+            <input type="radio" name="fmt" id="f-verse" value="verse">
+            <label for="f-verse"><b>Per verse</b><span>one file per verse, in chapter dirs</span><span class="n" data-count="verse"></span></label>
+          </div>
+        </div>
 
-    <div class="progress-section" id="progress-section" style="display: none;">
-      <div class="progress-bar">
-        <div class="progress-fill" id="progress-fill"></div>
-      </div>
-      <div class="progress-text" id="progress-text">0%</div>
-    </div>
+        <div class="opt-row">
+          <span class="lbl"><b>YAML frontmatter</b><small>Book, testament, chapter refs</small></span>
+          <span class="sw"><input type="checkbox" id="optProps"><i></i></span>
+        </div>
+        <div class="opt-row">
+          <span class="lbl"><b>Markdown headings</b><small># Book / ## Chapter</small></span>
+          <span class="sw"><input type="checkbox" id="optFmt" checked><i></i></span>
+        </div>
 
-    <div class="result-section" id="result-section" style="display: none;">
-      <h3>Result</h3>
-      <div id="result-content"></div>
-      <button id="save-btn">Save to Folder</button>
+        <div class="drop" id="drop" tabindex="0" role="button" aria-label="Choose save folder">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+          <span id="dropText">Drop a folder here or <u>browse</u>…</span>
+        </div>
+
+        <button class="go" id="goBtn" type="button" disabled>Download &amp; save</button>
+      </section>
+
+      <!-- Run & preview -->
+      <section class="card" aria-labelledby="runH">
+        <h2 id="runH">Run &amp; preview</h2>
+        <div>
+          <div class="statusline" aria-live="polite"><span id="statusText">Idle — pick a translation and a folder to start.</span><span class="pct" id="pct"></span></div>
+          <div class="bar" id="bar"><div class="fill" id="fill"></div></div>
+          <div class="errline" id="errline" role="alert"></div>
+        </div>
+        <div class="done" id="done">
+          <b id="doneMsg"></b>
+          <code id="donePath"></code>
+        </div>
+        <div class="preview">
+          <div class="ph"><span id="prevFile">output preview</span><span id="prevMeta"></span></div>
+          <pre id="prevCode">Download a translation to preview the first generated file.</pre>
+        </div>
+      </section>
     </div>
   </div>
 
