@@ -1,5 +1,34 @@
 # Changelog
 
+## [v1.3.0] — 2026-12-04
+
+### Changed
+- **UI redesign**: two-column Configure / Run & preview layout; searchable translation combobox (replaces the mega `<select>`), format radio-cards with live per-format file counts, toggle switches, drag-and-drop folder picker, system light/dark theme sync (via `nativeTheme`), design tokens in CSS custom properties (`oklch`, `color-mix`, `clamp()`)
+- One-click flow: choose a folder first, then **Download & save** performs download + write in one action; changing format/options after the first save auto re-saves (debounced)
+- New `bible:preview` IPC returns the first generated file (formatted from the stored download) for the preview pane; `theme:get`/`theme:changed` IPC bridge system theme; `dialog:showSaveFolder` accepts an optional `defaultPath`
+- Downloaded translations are now held in the main process and referenced by a `downloadId`; the verse array no longer crosses the IPC boundary twice per save
+- `file:save` IPC now takes `(format, downloadId, baseDir, options)` instead of the full verse array; `bible:download` returns `{downloadId, translationName}`; new `bible:count` IPC reports the generated file count for a download/format pair
+- Deleted the duplicated formatter, book list, and HTML stripper from the renderer — the main-process `formatter.ts` is the single source of truth (the renderer copy had drifted: it named single-file output `bible.md` where main used `{slug}.md`)
+- Progress bar reflects real download state: byte-level progress from the translation download's `Content-Length` (`bible:progress` is now actually consumed by the renderer)
+- File writes are pooled (16-way) with memoized directory creation — ~1.5× faster on per-verse output (measured 1.9s vs 2.8s for 31,680 files)
+- Translations list (`languages.json`) is cached in the app's user-data directory for 24 h and served offline (with an "offline" note in the picker) when bolls.life is unreachable
+- Consolidated electron-builder config: `electron-builder.yml` is the only source of truth (duplicate `build` block removed from `package.json`)
+
+### Removed
+- Dead IPC surface: `translations:response` and `bible:complete` (documented but never implemented/emitted)
+- Unused `deriveBooks()` / `BookInfo` from the downloader
+
+### Fixed
+- Save errors were silently swallowed — the result panel now shows them
+- The displayed file count refreshed when the output format changed after a download (previously stale from download time)
+- A path that escapes the save directory now fails before any file is written (previously earlier files in the list were already on disk)
+
+### Added
+- "Last used" one-click redo: last translation/format/options/folder persisted in the renderer (`localStorage`), offered as a chip on launch
+- Linux packaging sets `desktopName` + `linux.syncDesktopName` for proper window↔taskbar association
+- Vitest test suite (`npm test`): golden output tests for all four formats, file-writer containment, translations validation and cache fallback
+- Validation of the `languages.json` response shape instead of an unchecked cast
+
 ## [v1.2.0] — 2026-08-12
 
 ### Added

@@ -24,6 +24,12 @@ npm run dev
 
 `npm run dev` = `tsc` + `copy-renderer` + `electron .`
 
+## Tests
+
+```bash
+npm test    # vitest run — golden tests for formatter, file-writer, client cache
+```
+
 ## Build Executable
 
 ```bash
@@ -49,17 +55,18 @@ src/
   main/
     main.ts              → Electron app entry, BrowserWindow setup, IPC registration + input validation
     api/
-      client.ts            → BollsClient (fetch w/ timeout, fetches languages.json)
-      downloader.ts        → Downloader (fetches translation JSON, w/ timeout + size cap)
-    processor.ts           → html_to_markdown() (cheerio strips tags, decodes entities)
-    formatter.ts           → format_bible() (single/book/chapter/verse output)
-    file-writer.ts         → write_output() (writes files to disk, enforces output stays within chosen dir)
+      client.ts            → languages.json fetch (w/ timeout, shape validation, 24h on-disk cache + offline fallback)
+      downloader.ts        → fetches translation JSON (w/ timeout, size cap, Content-Length progress)
+    processor.ts           → htmlToMarkdown() (cheerio strips tags, decodes entities)
+    formatter.ts           → formatBible() (single/book/chapter/verse output) — single source of truth
+    file-writer.ts         → writeOutput() (pooled writes, refuses paths outside chosen dir)
     books.ts               → BOOK_NAMES dict (hardcoded 1-88, ported from Python)
     preload.ts             → contextBridge for renderer IPC
   renderer/
     index.html             → UI layout (dropdowns, progress, output)
     styles.css             → Styling (dark theme)
-    script.js              → IPC handlers, state management, UI logic
+    script.js              → IPC calls + UI state only (no formatting logic)
+tests/                     → Vitest suites (outside tsc; run with `npm test`)
 scripts/
   copy-renderer.js         → Copies renderer files to dist/renderer/
 package.json
@@ -71,22 +78,23 @@ electron-builder.yml
 
 | Channel | Direction | Purpose |
 |---------|-----------|---------|
-| `translations:fetch` | renderer → main | Fetch available translations from bolls.life |
-| `translations:response` | main → renderer | Emit translations list to UI |
-| `bible:download` | renderer → main | Start download for selected translation (full) |
-| `bible:progress` | main → renderer | Progress updates (percent, status) |
-| `bible:complete` | main → renderer | Emit result (file paths or error) |
-| `file:save` | renderer → main | Save output to disk (dialog + write) |
-| `dialog:showSaveFolder` | renderer → main | Open folder picker dialog |
+| `translations:fetch` | renderer → main (invoke) | Fetch available translations from bolls.life (cached 24 h; result carries `offline` flag) |
+| `bible:download` | renderer → main (invoke) | Download a translation; verses are held in main, returns `{downloadId, translationName}` |
+| `bible:count` | renderer → main (invoke) | File count for a stored `downloadId` + format (refreshed on format change) |
+| `bible:preview` | renderer → main (invoke) | First generated file (formatted) for the preview pane |
+| `bible:progress` | main → renderer (event) | Download progress (percent, status) |
+| `theme:get` / `theme:changed` | invoke / event | System light/dark state (`nativeTheme`) for the renderer |
+| `file:save` | renderer → main (invoke) | Format + write the stored download: `(format, downloadId, baseDir, options)` |
+| `dialog:showSaveFolder` | renderer → main (invoke) | Open folder picker dialog |
 
 ## Output Formats
 
 | Format | Example |
 |--------|---------|
 | single | `{translation}.md` (e.g., `kjv.md`) |
-| book | `Genesis.md` |
-| chapter | `Genesis/01_Genesis.md` |
-| verse | `Genesis/01/01_Genesis_1_1.md` |
+| book | `01_Genesis.md` |
+| chapter | `01_Genesis/01_Genesis_01.md` |
+| verse | `01_Genesis/01/01_Genesis_01_01.md` |
 
 ## API Notes
 
@@ -98,6 +106,7 @@ electron-builder.yml
 - Book IDs: 1-66 = Protestant canon, 67-88 = apocrypha/deuterocanonical (KJV has 89 books, ESV/NKJV have 66).
 - All translations are downloaded in full (no per-book filtering).
 - Single file output uses the translation slug as the filename (e.g., `kjv.md`, `esv.md`).
+- The translations list is cached at `{userData}/languages-cache.json` (24 h fresh window; stale cache is served with an offline flag when the network fetch fails).
 
 ## Security Notes
 
@@ -113,4 +122,5 @@ electron-builder.yml
 - **Plain HTML/CSS** (UI — no React/Vue overhead)
 - **JavaScript** (renderer — simple DOM manipulation)
 - **Node.js built-ins** (`https`, `fs`, `path`) + **cheerio 1.0.0-rc.12** (HTML stripping in main process)
-- **electron-builder** (packaging to .exe/.dmg/.AppImage)
+- **Vitest** (test suite in `tests/`, outside the tsc build)
+- **electron-builder** (packaging to .exe/.dmg/.AppImage; configured solely via `electron-builder.yml`)
